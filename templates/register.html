@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-6 col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h4 class="fw-bold mb-1">Create Account</h4>
+        <p class="text-muted small mb-4">Register as a donor or patient to use LifeLink.</p>
+
+        <form method="POST" action="{{ url_for('register') }}">
+          <div class="mb-3">
+            <label for="full_name" class="form-label small fw-medium">Full Name</label>
+            <input type="text" class="form-control" id="full_name" name="full_name" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label small fw-medium">Email</label>
+            <input type="email" class="form-control" id="email" name="email" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="phone" class="form-label small fw-medium">Phone Number</label>
+            <input type="text" class="form-control" id="phone" name="phone" placeholder="e.g. 9876543210" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="role" class="form-label small fw-medium">I am a</label>
+            <select class="form-select" id="role" name="role" required>
+              <option value="" selected disabled>Select role</option>
+              <option value="donor">Donor</option>
+              <option value="patient">Patient / Recipient</option>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label for="password" class="form-label small fw-medium">Password</label>
+            <input type="password" class="form-control" id="password" name="password" minlength="6" required>
+          </div>
+
+          <button type="submit" class="btn btn-lifelink w-100">Register</button>
+        </form>
+
+        <p class="text-center small text-muted mt-3 mb-0">
+          Already have an account? <a href="{{ url_for('user_login') }}">Log in here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

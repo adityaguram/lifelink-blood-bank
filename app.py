@@ -3,9 +3,8 @@ import re
 from functools import wraps
 from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, request, session, url_for
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 from mysql.connector import Error
-
 from db import get_db_connection
 
 load_dotenv()
@@ -436,6 +435,318 @@ def reject_request(request_id):
 
     return redirect(url_for("blood_requests"))
 
+# ---------------------------------------------------------------------------
+# Donor & Patient Auth Routes (Part 2)
+# ---------------------------------------------------------------------------
 
+def user_login_required(view):
+    """Redirect unauthenticated donors/patients to the user login page."""
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if "user_id" not in session:
+            flash("Please log in to continue.", "warning")
+            return redirect(url_for("user_login"))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if "user_id" in session:
+        return redirect(url_for("user_dashboard"))
+
+    if request.method == "POST":
+        full_name = request.form.get("full_name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        phone = request.form.get("phone", "").strip()
+        role = request.form.get("role", "").strip()
+        password = request.form.get("password", "")
+
+        if not all([full_name, email, phone, role, password]):
+            flash("All fields are required to create an account.", "warning")
+            return redirect(url_for("register"))
+
+        if role not in ("donor", "patient"):
+            flash("Invalid role selected.", "danger")
+            return redirect(url_for("register"))
+
+        conn = None
+        cursor = None
+        try:
+            conn = get_db_connection()
+            cursor = conn.cursor()
+            password_hash = generate_password_hash(password)
+            cursor.execute(
+                """
+                INSERT INTO Users (full_name, email, password_hash, role, phone)
+                VALUES (%s, %s, %s, %s, %s)
+                """,
+                (full_name, email, password_hash, role, phone),
+            )
+            conn.commit()
+            flash("Account created! Please log in.", "success")
+            return redirect(url_for("user_login"))
+        except Error as err:
+            if conn:
+                conn.rollback()
+            if err.errno == 1062:
+                flash("An account with this email already exists.", "warning")
+            else:
+                flash(f"Could not create account: {err}", "danger")
+        finally:
+            if cursor:
+                cursor.close()
+            if conn:
+                conn.close()
+
+    return render_template("register.html")
+
+
+@app.route("/user/login", methods=["GET", "POST"])
+def user_login():
+    if "user_id" in session:
+        return redirect(url_for("user_dashboard"))
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        conn = None
+        cursor = None
+        try:
+            conn = get_db_connection()
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute(
+                "SELECT user_id, full_name, email, password_hash, role, phone FROM Users WHERE email = %s",
+                (email,),
+            )
+            user = cursor.fetchone()
+
+            if user and check_password_hash(user["password_hash"], password):
+                session["user_id"] = user["user_id"]
+                session["user_name"] = user["full_name"]
+                session["user_role"] = user["role"]
+                session["user_phone"] = user["phone"]
+                flash(f"Welcome, {user['full_name']}!", "success")
+                return redirect(url_for("user_dashboard"))
+
+            flash("Invalid email or password.", "danger")
+        except Error as err:
+            flash(f"Database error during login: {err}", "danger")
+        finally:
+            if cursor:
+                cursor.close()
+            if conn:
+                conn.close()
+
+    return render_template("user_login.html")
+
+
+
+
+@app.route("/user/dashboard")
+@user_login_required
+def user_dashboard():
+    my_requests = []
+    recipient_exists = False
+    my_donations = []
+    donor_exists = False
+    donor_blood_group = None
+
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+
+        if session.get("user_role") == "patient":
+            cursor.execute(
+                "SELECT recipient_id FROM Recipients WHERE phone = %s",
+                (session.get("user_phone"),),
+            )
+            rec = cursor.fetchone()
+            if rec:
+                recipient_exists = True
+                cursor.execute(
+                    """
+                    SELECT request_id, blood_group_requested, units_required, request_date, status
+                    FROM Blood_Requests
+                    WHERE recipient_id = %s
+                    ORDER BY request_id DESC
+                    """,
+                    (rec["recipient_id"],),
+                )
+                my_requests = cursor.fetchall()
+
+        elif session.get("user_role") == "donor":
+            cursor.execute(
+                "SELECT donor_id, blood_group FROM Donors WHERE phone = %s",
+                (session.get("user_phone"),),
+            )
+            donor = cursor.fetchone()
+            if donor:
+                donor_exists = True
+                donor_blood_group = donor["blood_group"]
+                cursor.execute(
+                    """
+                    SELECT donation_id, blood_group, units_donated, donation_date, status
+                    FROM Donations
+                    WHERE donor_id = %s
+                    ORDER BY donation_id DESC
+                    """,
+                    (donor["donor_id"],),
+                )
+                my_donations = cursor.fetchall()
+    except Error as err:
+        flash(f"Could not load dashboard data: {err}", "danger")
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+    return render_template(
+        "user_dashboard.html",
+        my_requests=my_requests,
+        recipient_exists=recipient_exists,
+        my_donations=my_donations,
+        donor_exists=donor_exists,
+        donor_blood_group=donor_blood_group,
+    )
+
+
+@app.route("/user/request", methods=["POST"])
+@user_login_required
+def user_request_blood():
+    if session.get("user_role") != "patient":
+        flash("Only patient accounts can submit blood requests here.", "warning")
+        return redirect(url_for("user_dashboard"))
+
+    blood_group = request.form.get("blood_group_requested", "").strip()
+    units = request.form.get("units_required", "").strip()
+    age = request.form.get("age", "").strip()
+    gender = request.form.get("gender", "").strip()
+    address = request.form.get("address", "").strip()
+
+    if not blood_group or not units:
+        flash("Please select a blood group and units required.", "warning")
+        return redirect(url_for("user_dashboard"))
+
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+
+        phone = session.get("user_phone")
+        name = session.get("user_name")
+
+        cursor.execute("SELECT recipient_id FROM Recipients WHERE phone = %s", (phone,))
+        rec = cursor.fetchone()
+
+        if rec:
+            recipient_id = rec["recipient_id"]
+        else:
+            if not all([age, gender, address]):
+                flash("For your first request, please fill in Age, Gender, and Hospital / Address.", "warning")
+                return redirect(url_for("user_dashboard"))
+
+            cursor.execute(
+                """
+                INSERT INTO Recipients (name, age, gender, phone, address)
+                VALUES (%s, %s, %s, %s, %s)
+                """,
+                (name, int(age), gender, phone, address),
+            )
+            recipient_id = cursor.lastrowid
+
+        cursor.execute(
+            """
+            INSERT INTO Blood_Requests (recipient_id, blood_group_requested, units_required, request_date, status)
+            VALUES (%s, %s, %s, CURDATE(), 'Pending')
+            """,
+            (recipient_id, blood_group, int(units)),
+        )
+        conn.commit()
+        flash("Blood request submitted! An admin will review it shortly.", "success")
+    except Error as err:
+        if conn:
+            conn.rollback()
+        flash(f"Could not submit request: {err}", "danger")
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+    return redirect(url_for("user_dashboard"))
+
+
+@app.route("/user/donate", methods=["POST"])
+@user_login_required
+def user_donate_blood():
+    if session.get("user_role") != "donor":
+        flash("Only donor accounts can log donations here.", "warning")
+        return redirect(url_for("user_dashboard"))
+
+    blood_group = request.form.get("blood_group", "").strip()
+    units = request.form.get("units_donated", "").strip()
+    age = request.form.get("age", "").strip()
+    gender = request.form.get("gender", "").strip()
+    address = request.form.get("address", "").strip()
+
+    if not units:
+        flash("Please enter the units donated.", "warning")
+        return redirect(url_for("user_dashboard"))
+
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+
+        phone = session.get("user_phone")
+        name = session.get("user_name")
+
+        cursor.execute("SELECT donor_id, blood_group FROM Donors WHERE phone = %s", (phone,))
+        donor = cursor.fetchone()
+
+        if donor:
+            donor_id = donor["donor_id"]
+            blood_group = donor["blood_group"]
+        else:
+            if not all([blood_group, age, gender, address]):
+                flash("For your first donation, please fill in Blood Group, Age, Gender, and Address.", "warning")
+                return redirect(url_for("user_dashboard"))
+
+            cursor.execute(
+                """
+                INSERT INTO Donors (name, blood_group, age, gender, phone, address)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                """,
+                (name, blood_group, int(age), gender, phone, address),
+            )
+            donor_id = cursor.lastrowid
+
+        cursor.execute(
+            """
+            INSERT INTO Donations (donor_id, blood_group, units_donated, donation_date, status)
+            VALUES (%s, %s, %s, CURDATE(), 'Pending')
+            """,
+            (donor_id, blood_group, int(units)),
+        )
+        conn.commit()
+        flash("Donation logged! Thank you for donating with LifeLink.", "success")
+    except Error as err:
+        if conn:
+            conn.rollback()
+        flash(f"Could not log donation: {err}", "danger")
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+    return redirect(url_for("user_dashboard"))
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
