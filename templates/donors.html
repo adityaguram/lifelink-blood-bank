@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Donors – LifeLink{% endblock %}
+
+{% block content %}
+{% set selected_bg = request.args.get('blood_group', '') %}
+{% set search_q = request.args.get('q', '') %}
+
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-semibold text-dark mb-1">Donors</h1>
+        <p class="text-muted small mb-0">Search registered blood donors or add a new donor record.</p>
+      </div>
+      <button type="button" class="btn btn-lifelink px-3 align-self-start align-self-sm-auto"
+              data-bs-toggle="modal" data-bs-target="#addDonorModal">
+        <i class="bi bi-person-plus me-1"></i>Add Donor
+      </button>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="ll-card bg-white p-3 mb-4">
+      <form method="GET" action="{{ url_for('donors') }}" class="row g-2 align-items-center">
+        <div class="col-12 col-md-6 col-lg-5">
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0 text-muted">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="text" class="form-control border-start-0 ps-0" name="q"
+                   value="{{ search_q }}" placeholder="Search by donor name, phone, or address">
+          </div>
+        </div>
+
+        <div class="col-8 col-md-4 col-lg-3">
+          <select class="form-select" name="blood_group" aria-label="Filter by blood group">
+            <option value="" {% if not selected_bg %}selected{% endif %}>All Blood Groups</option>
+            {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+              <option value="{{ bg }}" {% if selected_bg == bg %}selected{% endif %}>{{ bg }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-4 col-md-2 col-lg-auto d-flex gap-2">
+          <button type="submit" class="btn btn-outline-lifelink px-3 flex-grow-1 flex-lg-grow-0">Filter</button>
+          {% if search_q or selected_bg %}
+            <a href="{{ url_for('donors') }}" class="btn btn-outline-secondary px-3" title="Clear filters">
+              <i class="bi bi-x-lg"></i>
+            </a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <!-- Donors Table -->
+    <div class="ll-card bg-white overflow-hidden">
+      <div class="table-responsive">
+        <table class="table ll-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Age</th>
+              <th>Gender</th>
+              <th>Phone</th>
+              <th>Blood Group</th>
+              <th>Address</th>
+              <th>Registered</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if donors %}
+              {% for donor in donors %}
+                <tr>
+                  <td class="text-muted fw-medium">#{{ donor.donor_id }}</td>
+                  <td class="fw-medium text-dark">{{ donor.name }}</td>
+                  <td>{{ donor.age }}</td>
+                  <td>{{ donor.gender }}</td>
+                  <td class="text-nowrap">{{ donor.phone }}</td>
+                  <td><span class="blood-badge">{{ donor.blood_group }}</span></td>
+                  <td class="text-muted ll-address-cell">{{ donor.address }}</td>
+                  <td class="text-muted text-nowrap">{{ donor.registration_date | default('—') }}</td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="8" class="text-center py-5">
+                  <div class="text-muted">
+                    <i class="bi bi-people fs-3 d-block mb-2 opacity-50"></i>
+                    {% if search_q or selected_bg %}
+                      <div class="small fw-medium mb-1">No donors match your current filters.</div>
+                      <a href="{{ url_for('donors') }}" class="btn btn-sm btn-outline-secondary mt-2">Clear Filters</a>
+                    {% else %}
+                      <div class="small fw-medium mb-1">No donors registered yet.</div>
+                      <div class="small mb-3">Add your first donor to begin tracking donations.</div>
+                      <button type="button" class="btn btn-sm btn-lifelink"
+                              data-bs-toggle="modal" data-bs-target="#addDonorModal">
+                        <i class="bi bi-person-plus me-1"></i>Add Donor
+                      </button>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Add Donor Modal -->
+<div class="modal fade" id="addDonorModal" tabindex="-1" aria-labelledby="addDonorModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom">
+        <h2 class="modal-title h5 fw-semibold text-dark" id="addDonorModalLabel">
+          <i class="bi bi-person-plus text-lifelink me-2"></i>Add Donor
+        </h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form method="POST" action="{{ url_for('add_donor') }}">
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="donor_name" class="form-label small fw-medium">Full Name</label>
+              <input type="text" class="form-control" id="donor_name" name="name"
+                     placeholder="e.g., Aarav Sharma" required>
+            </div>
+
+            <div class="col-sm-4">
+              <label for="donor_age" class="form-label small fw-medium">Age</label>
+              <input type="number" class="form-control" id="donor_age" name="age"
+                     min="18" max="65" placeholder="18–65" required>
+            </div>
+
+            <div class="col-sm-4">
+              <label for="donor_gender" class="form-label small fw-medium">Gender</label>
+              <select class="form-select" id="donor_gender" name="gender" required>
+                <option value="" selected disabled>Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="col-sm-4">
+              <label for="donor_blood_group" class="form-label small fw-medium">Blood Group</label>
+              <select class="form-select" id="donor_blood_group" name="blood_group" required>
+                <option value="" selected disabled>Select</option>
+                {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                  <option value="{{ bg }}">{{ bg }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label for="donor_phone" class="form-label small fw-medium">Phone Number</label>
+              <input type="tel" class="form-control" id="donor_phone" name="phone"
+                     placeholder="e.g., 9876543210" required>
+            </div>
+
+            <div class="col-12">
+              <label for="donor_address" class="form-label small fw-medium">Address</label>
+              <textarea class="form-control" id="donor_address" name="address" rows="2"
+                        placeholder="Street, city, and locality" required></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light border-top">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-lifelink px-4">Save Donor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}LifeLink – Blood Bank Management System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="ll-hero py-5">
+  <div class="container py-4 py-lg-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="ll-eyebrow mb-3 d-inline-flex align-items-center gap-2">
+          <i class="bi bi-heart-pulse-fill"></i>
+          Blood Bank Management System
+        </span>
+        <h1 class="display-5 fw-bold text-dark lh-sm mb-3">
+          Reliable donor records and safe blood inventory with <span class="text-lifelink">LifeLink</span>.
+        </h1>
+        <p class="lead text-muted mb-4" style="max-width: 540px;">
+          Track registered donors, monitor real-time blood group availability, and review transfusion requests with transactional safety.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('login') }}" class="btn btn-lifelink btn-lg px-4">
+            <i class="bi bi-shield-lock me-2"></i>Admin Login
+          </a>
+          <a href="{{ url_for('donors') }}#add-donor" class="btn btn-outline-lifelink btn-lg px-4">
+            <i class="bi bi-person-plus me-2"></i>Register Donor
+          </a>
+          <a href="{{ url_for('inventory') }}" class="btn btn-outline-secondary btn-lg px-4">
+            <i class="bi bi-droplet me-2"></i>View Inventory
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="ll-card p-4 bg-white">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="small fw-semibold text-uppercase text-muted ll-tracking">Supported Blood Groups</span>
+            <span class="badge rounded-pill ll-pill-soft">8 Types</span>
+          </div>
+          <div class="row g-2">
+            {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+              <div class="col-3">
+                <a href="{{ url_for('donors', blood_group=bg) }}" class="ll-hero-bg-tile text-decoration-none">
+                  {{ bg }}
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+          <hr class="my-3 text-muted opacity-25">
+          <div class="d-flex align-items-center justify-content-between small">
+            <span class="text-muted">Need live stock counts?</span>
+            <a href="{{ url_for('inventory') }}" class="text-lifelink fw-medium text-decoration-none">
+              Open Inventory <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Feature Overview -->
+<section class="py-5">
+  <div class="container">
+    <div class="mb-4">
+      <h2 class="h4 fw-semibold text-dark mb-1">Core Capabilities</h2>
+      <p class="text-muted small mb-0">Streamlined workflows built for blood bank administrators.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="ll-card h-100 p-4 bg-white">
+          <div class="ll-icon-box mb-3">
+            <i class="bi bi-people"></i>
+          </div>
+          <h3 class="h6 fw-semibold text-dark mb-2">Donor Tracking</h3>
+          <p class="text-muted small mb-0">
+            Maintain accurate donor profiles with age verification, contact details, blood group filtering, and registration dates.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="ll-card h-100 p-4 bg-white">
+          <div class="ll-icon-box mb-3">
+            <i class="bi bi-droplet"></i>
+          </div>
+          <h3 class="h6 fw-semibold text-dark mb-2">Live Inventory</h3>
+          <p class="text-muted small mb-0">
+            Monitor available units across all eight blood groups at a glance with automatic low-stock alerts below 5 units.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="ll-card h-100 p-4 bg-white">
+          <div class="ll-icon-box mb-3">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <h3 class="h6 fw-semibold text-dark mb-2">Safe Request Approval</h3>
+          <p class="text-muted small mb-0">
+            Review pending requests and approve or reject with immediate status tracking and stock-level rollback protection.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
