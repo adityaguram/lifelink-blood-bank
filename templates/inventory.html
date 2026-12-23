@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Blood Inventory – LifeLink{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-semibold text-dark mb-1">Blood Inventory</h1>
+        <p class="text-muted small mb-0">Live unit availability across all blood groups. Groups below 5 units are flagged as low stock.</p>
+      </div>
+      <div class="d-flex align-items-center gap-3 small">
+        <span class="d-inline-flex align-items-center gap-1 text-muted">
+          <span class="ll-dot ll-dot-ok"></span> In Stock (&ge; 5)
+        </span>
+        <span class="d-inline-flex align-items-center gap-1 text-lifelink fw-medium">
+          <span class="ll-dot ll-dot-low"></span> Low Stock (&lt; 5)
+        </span>
+      </div>
+    </div>
+
+    <!-- 8-Card Blood Group Grid -->
+    {% if inventory %}
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 g-lg-4 mb-5">
+        {% for item in inventory %}
+          {% set units = (item.available_units | default(0)) | int %}
+          {% set is_low = units < 5 %}
+          {% set pct = (units * 5) if units < 20 else 100 %}
+          <div class="col">
+            <div class="ll-card inventory-card bg-white p-4 h-100 {% if is_low %}low-stock{% endif %}">
+              <div class="d-flex align-items-start justify-content-between mb-3">
+                <span class="ll-bg-large {% if is_low %}text-lifelink{% else %}text-dark{% endif %}">
+                  {{ item.blood_group }}
+                </span>
+                {% if is_low %}
+                  <span class="badge ll-badge-low">
+                    <i class="bi bi-exclamation-circle me-1"></i>Low Stock
+                  </span>
+                {% else %}
+                  <span class="badge ll-badge-ok">Available</span>
+                {% endif %}
+              </div>
+
+              <div class="d-flex align-items-baseline gap-2 mb-3">
+                <span class="ll-unit-count {% if is_low %}text-lifelink{% else %}text-dark{% endif %}">
+                  {{ units }}
+                </span>
+                <span class="text-muted small">{{ 'unit' if units == 1 else 'units' }}</span>
+              </div>
+
+              <div class="progress ll-stock-bar mb-3" role="progressbar"
+                   aria-label="{{ item.blood_group }} stock level"
+                   aria-valuenow="{{ units }}" aria-valuemin="0" aria-valuemax="20">
+                <div class="progress-bar {% if is_low %}bg-lifelink{% else %}bg-stock-ok{% endif %}"
+                     style="width: {{ pct }}%;"></div>
+              </div>
+
+              <div class="small text-muted d-flex align-items-center gap-1">
+                <i class="bi bi-clock"></i>
+                <span>Updated: {{ item.last_updated | default('—') }}</span>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Compact Summary Table -->
+      <div class="ll-card bg-white overflow-hidden">
+        <div class="px-4 py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h2 class="h6 fw-semibold text-dark mb-0">Inventory Summary</h2>
+          <span class="small text-muted">{{ inventory | length }} blood groups</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table ll-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Blood Group</th>
+                <th>Available Units</th>
+                <th>Status</th>
+                <th>Last Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in inventory %}
+                {% set units = (item.available_units | default(0)) | int %}
+                {% set is_low = units < 5 %}
+                <tr>
+                  <td><span class="blood-badge">{{ item.blood_group }}</span></td>
+                  <td class="fw-semibold {% if is_low %}text-lifelink{% else %}text-dark{% endif %}">
+                    {{ units }}
+                  </td>
+                  <td>
+                    {% if units == 0 %}
+                      <span class="status-badge status-rejected">Out of Stock</span>
+                    {% elif is_low %}
+                      <span class="status-badge status-low">Low Stock</span>
+                    {% else %}
+                      <span class="status-badge status-approved">Sufficient</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-muted">{{ item.last_updated | default('—') }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% else %}
+      <div class="ll-card bg-white p-5 text-center">
+        <i class="bi bi-droplet fs-2 text-muted opacity-50 d-block mb-2"></i>
+        <div class="fw-medium text-dark mb-1">No inventory records found.</div>
+        <p class="small text-muted mb-0">Blood group stock cards will appear once the inventory table is populated.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

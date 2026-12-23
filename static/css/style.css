@@ -1,0 +1,463 @@
+/* =========================================================
+   LifeLink – Blood Bank Management System
+   Clean, minimalist medical UI stylesheet
+   ========================================================= */
+
+:root {
+  --ll-primary: #B91C1C;
+  --ll-primary-hover: #991B1B;
+  --ll-accent: #DC2626;
+  --ll-primary-soft: #FEF2F2;
+  --ll-primary-border: #FECACA;
+  --ll-bg: #F8FAFC;
+  --ll-surface: #FFFFFF;
+  --ll-border: #E2E8F0;
+  --ll-text: #0F172A;
+  --ll-muted: #64748B;
+  --ll-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ll-shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+  --ll-radius: 12px;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--ll-bg);
+  color: var(--ll-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Utilities */
+.text-lifelink {
+  color: var(--ll-primary) !important;
+}
+
+.bg-lifelink {
+  background-color: var(--ll-accent) !important;
+}
+
+.bg-stock-ok {
+  background-color: #16A34A !important;
+}
+
+.ll-tracking {
+  letter-spacing: 0.05em;
+}
+
+/* Buttons */
+.btn-lifelink {
+  background-color: var(--ll-primary);
+  border-color: var(--ll-primary);
+  color: #FFFFFF;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-lifelink:hover,
+.btn-lifelink:focus {
+  background-color: var(--ll-primary-hover);
+  border-color: var(--ll-primary-hover);
+  color: #FFFFFF;
+}
+
+.btn-outline-lifelink {
+  color: var(--ll-primary);
+  border-color: var(--ll-primary-border);
+  background-color: #FFFFFF;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-outline-lifelink:hover,
+.btn-outline-lifelink:focus {
+  background-color: var(--ll-primary-soft);
+  border-color: var(--ll-primary);
+  color: var(--ll-primary);
+}
+
+/* Navbar */
+.ll-navbar {
+  border-bottom: 1px solid var(--ll-border);
+  box-shadow: var(--ll-shadow-sm);
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+.ll-brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background-color: var(--ll-primary-soft);
+  color: var(--ll-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.ll-brand-icon-lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 1.4rem;
+}
+
+.ll-brand-text {
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  color: var(--ll-text);
+}
+
+.ll-navbar .nav-link {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ll-muted);
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.ll-navbar .nav-link:hover {
+  color: var(--ll-text);
+  background-color: #F1F5F9;
+}
+
+.ll-navbar .nav-link.active {
+  color: var(--ll-primary);
+  background-color: var(--ll-primary-soft);
+}
+
+/* Cards */
+.ll-card {
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius);
+  box-shadow: var(--ll-shadow-sm);
+}
+
+.ll-action-tile {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.ll-action-tile:hover {
+  border-color: #CBD5E1;
+  box-shadow: var(--ll-shadow-md);
+  transform: translateY(-1px);
+}
+
+/* Hero Section */
+.ll-hero {
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--ll-border);
+}
+
+.ll-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ll-primary);
+  background-color: var(--ll-primary-soft);
+  border: 1px solid var(--ll-primary-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+}
+
+.ll-pill-soft {
+  background-color: #F1F5F9;
+  color: var(--ll-muted);
+  font-weight: 600;
+  font-size: 0.72rem;
+}
+
+.ll-hero-bg-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  border-radius: 10px;
+  border: 1px solid var(--ll-border);
+  background-color: var(--ll-bg);
+  color: var(--ll-text);
+  font-weight: 700;
+  font-size: 1rem;
+  transition: all 0.15s ease;
+}
+
+.ll-hero-bg-tile:hover {
+  border-color: var(--ll-primary-border);
+  background-color: var(--ll-primary-soft);
+  color: var(--ll-primary);
+}
+
+/* Icon Boxes */
+.ll-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background-color: var(--ll-primary-soft);
+  color: var(--ll-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.ll-icon-box-sm {
+  width: 38px;
+  height: 38px;
+  font-size: 1.05rem;
+}
+
+/* KPI Cards */
+.kpi-value {
+  font-size: 1.95rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.ll-kpi-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.bg-slate-soft {
+  background-color: #F1F5F9;
+}
+
+.bg-red-soft {
+  background-color: var(--ll-primary-soft);
+}
+
+.bg-amber-soft {
+  background-color: #FFFBEB;
+}
+
+.text-amber {
+  color: #B45309;
+}
+
+.bg-green-soft {
+  background-color: #F0FDF4;
+}
+
+/* Blood Group & Status Badges */
+.blood-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 0.28rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ll-primary);
+  background-color: var(--ll-primary-soft);
+  border: 1px solid var(--ll-primary-border);
+  border-radius: 7px;
+  letter-spacing: 0.01em;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.26rem 0.68rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.status-pending {
+  color: #92400E;
+  background-color: #FEF3C7;
+  border-color: #FDE68A;
+}
+
+.status-approved {
+  color: #166534;
+  background-color: #DCFCE7;
+  border-color: #BBF7D0;
+}
+
+.status-rejected {
+  color: #991B1B;
+  background-color: #FEE2E2;
+  border-color: #FECACA;
+}
+
+.status-low {
+  color: var(--ll-primary);
+  background-color: var(--ll-primary-soft);
+  border-color: var(--ll-primary-border);
+}
+
+/* Inventory Cards */
+.inventory-card {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.inventory-card:hover {
+  box-shadow: var(--ll-shadow-md);
+}
+
+.inventory-card.low-stock {
+  border-color: #FCA5A5;
+  background-color: #FFFAFA !important;
+  border-top: 3px solid var(--ll-accent);
+}
+
+.ll-bg-large {
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.ll-unit-count {
+  font-size: 2.15rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.ll-badge-low {
+  background-color: var(--ll-primary-soft);
+  color: var(--ll-primary);
+  border: 1px solid var(--ll-primary-border);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+}
+
+.ll-badge-ok {
+  background-color: #F0FDF4;
+  color: #15803D;
+  border: 1px solid #BBF7D0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+}
+
+.ll-stock-bar {
+  height: 6px;
+  border-radius: 999px;
+  background-color: #E2E8F0;
+}
+
+.ll-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.ll-dot-ok {
+  background-color: #16A34A;
+}
+
+.ll-dot-low {
+  background-color: var(--ll-accent);
+}
+
+/* Tables */
+.ll-table thead th {
+  background-color: #F8FAFC;
+  border-bottom: 1px solid var(--ll-border);
+  color: var(--ll-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.8rem 1rem;
+  white-space: nowrap;
+}
+
+.ll-table tbody td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #F1F5F9;
+  font-size: 0.9rem;
+}
+
+.ll-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ll-table tbody tr:hover {
+  background-color: #F8FAFC;
+}
+
+.ll-address-cell {
+  max-width: 240px;
+}
+
+/* Forms & Inputs */
+.form-control:focus,
+.form-select:focus {
+  border-color: #FCA5A5;
+  box-shadow: 0 0 0 0.2rem rgba(185, 28, 28, 0.1);
+}
+
+.ll-pw-toggle {
+  border-color: #DEE2E6;
+  background-color: #FFFFFF;
+  color: var(--ll-muted);
+}
+
+.ll-pw-toggle:hover {
+  background-color: #F8FAFC;
+  color: var(--ll-text);
+  border-color: #DEE2E6;
+}
+
+/* Flash Alerts */
+.ll-alert {
+  border-radius: 10px;
+  border-width: 1px;
+  box-shadow: var(--ll-shadow-sm);
+}
+
+.ll-alert.alert-danger {
+  border-left: 4px solid var(--ll-accent);
+}
+
+.ll-alert.alert-success {
+  border-left: 4px solid #16A34A;
+}
+
+.ll-alert.alert-warning {
+  border-left: 4px solid #D97706;
+}
+
+.ll-alert.alert-info {
+  border-left: 4px solid #0284C7;
+}
+
+/* Footer */
+.ll-footer-link {
+  color: var(--ll-muted);
+  text-decoration: none;
+}
+
+.ll-footer-link:hover,
+.ll-subtle-link:hover {
+  color: var(--ll-primary) !important;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 575.98px) {
+  .kpi-value {
+    font-size: 1.6rem;
+  }
+
+  .ll-table thead th,
+  .ll-table tbody td {
+    padding: 0.7rem 0.75rem;
+  }
+}

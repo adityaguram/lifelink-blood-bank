@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard – LifeLink{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-semibold text-dark mb-1">Dashboard</h1>
+        <p class="text-muted small mb-0">Overview of donor registrations, stock levels, and request activity.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('donors') }}" class="btn btn-sm btn-outline-secondary px-3">
+          <i class="bi bi-people me-1"></i>Manage Donors
+        </a>
+        <a href="{{ url_for('inventory') }}" class="btn btn-sm btn-outline-secondary px-3">
+          <i class="bi bi-droplet me-1"></i>Inventory
+        </a>
+        <a href="{{ url_for('blood_requests') }}" class="btn btn-sm btn-lifelink px-3">
+          <i class="bi bi-clipboard2-pulse me-1"></i>Blood Requests
+        </a>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 g-lg-4 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="ll-card kpi-card bg-white p-3 p-lg-4 h-100">
+          <div class="d-flex align-items-start justify-content-between mb-2">
+            <span class="small fw-medium text-muted">Total Donors</span>
+            <span class="ll-kpi-icon bg-slate-soft text-secondary">
+              <i class="bi bi-people"></i>
+            </span>
+          </div>
+          <div class="kpi-value text-dark">{{ stats.total_donors | default(0) }}</div>
+          <div class="small text-muted mt-1">Registered profiles</div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="ll-card kpi-card bg-white p-3 p-lg-4 h-100">
+          <div class="d-flex align-items-start justify-content-between mb-2">
+            <span class="small fw-medium text-muted">Total Blood Units</span>
+            <span class="ll-kpi-icon bg-red-soft text-lifelink">
+              <i class="bi bi-droplet-fill"></i>
+            </span>
+          </div>
+          <div class="kpi-value text-dark">{{ stats.total_units | default(0) }}</div>
+          <div class="small text-muted mt-1">Available across all groups</div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="ll-card kpi-card bg-white p-3 p-lg-4 h-100">
+          <div class="d-flex align-items-start justify-content-between mb-2">
+            <span class="small fw-medium text-muted">Pending Requests</span>
+            <span class="ll-kpi-icon bg-amber-soft text-amber">
+              <i class="bi bi-hourglass-split"></i>
+            </span>
+          </div>
+          <div class="kpi-value text-dark">{{ stats.pending_requests | default(0) }}</div>
+          <div class="small text-muted mt-1">Awaiting review</div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="ll-card kpi-card bg-white p-3 p-lg-4 h-100">
+          <div class="d-flex align-items-start justify-content-between mb-2">
+            <span class="small fw-medium text-muted">Approved Requests</span>
+            <span class="ll-kpi-icon bg-green-soft text-success">
+              <i class="bi bi-check2-circle"></i>
+            </span>
+          </div>
+          <div class="kpi-value text-dark">{{ stats.approved_requests | default(0) }}</div>
+          <div class="small text-muted mt-1">Fulfilled requests</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions Strip -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <a href="{{ url_for('donors') }}#add-donor" class="ll-card ll-action-tile bg-white p-3 d-flex align-items-center gap-3 text-decoration-none">
+          <span class="ll-icon-box ll-icon-box-sm"><i class="bi bi-person-plus"></i></span>
+          <div>
+            <div class="fw-semibold text-dark small">Register Donor</div>
+            <div class="text-muted small">Add a new donor record</div>
+          </div>
+          <i class="bi bi-chevron-right text-muted ms-auto"></i>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{{ url_for('inventory') }}" class="ll-card ll-action-tile bg-white p-3 d-flex align-items-center gap-3 text-decoration-none">
+          <span class="ll-icon-box ll-icon-box-sm"><i class="bi bi-boxes"></i></span>
+          <div>
+            <div class="fw-semibold text-dark small">Check Inventory</div>
+            <div class="text-muted small">Inspect stock &amp; low alerts</div>
+          </div>
+          <i class="bi bi-chevron-right text-muted ms-auto"></i>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{{ url_for('blood_requests') }}" class="ll-card ll-action-tile bg-white p-3 d-flex align-items-center gap-3 text-decoration-none">
+          <span class="ll-icon-box ll-icon-box-sm"><i class="bi bi-clipboard2-check"></i></span>
+          <div>
+            <div class="fw-semibold text-dark small">Review Requests</div>
+            <div class="text-muted small">Approve or reject pending</div>
+          </div>
+          <i class="bi bi-chevron-right text-muted ms-auto"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Recent Blood Requests Table -->
+    <div class="ll-card bg-white overflow-hidden">
+      <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
+        <h2 class="h6 fw-semibold text-dark mb-0">Recent Blood Requests</h2>
+        <a href="{{ url_for('blood_requests') }}" class="small fw-medium text-lifelink text-decoration-none">
+          View all <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table ll-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>Recipient</th>
+              <th>Blood Group</th>
+              <th>Units</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if recent_requests %}
+              {% for req in recent_requests %}
+                {% set st = (req.status | default('Pending')) | lower %}
+                <tr>
+                  <td class="text-muted fw-medium">#{{ req.request_id }}</td>
+                  <td class="fw-medium text-dark">
+                    {{ req.recipient_name | default(req.name | default(req.recipient_id | default('—'))) }}
+                  </td>
+                  <td>
+                    <span class="blood-badge">{{ req.blood_group_requested }}</span>
+                  </td>
+                  <td>{{ req.units_required }}</td>
+                  <td class="text-muted">{{ req.request_date | default('—') }}</td>
+                  <td>
+                    {% if st == 'approved' %}
+                      <span class="status-badge status-approved">Approved</span>
+                    {% elif st == 'rejected' %}
+                      <span class="status-badge status-rejected">Rejected</span>
+                    {% else %}
+                      <span class="status-badge status-pending">Pending</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="6" class="text-center py-5">
+                  <div class="text-muted">
+                    <i class="bi bi-inbox fs-4 d-block mb-2 opacity-50"></i>
+                    <div class="small fw-medium">No recent blood requests yet.</div>
+                    <div class="small">Requests submitted by recipients will appear here.</div>
+                  </div>
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
