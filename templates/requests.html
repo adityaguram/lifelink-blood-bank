@@ -115,21 +115,46 @@
         <div class="modal-body p-4">
           <div class="row g-3">
             <div class="col-12">
-              <label for="recipient_id" class="form-label small fw-medium">Recipient</label>
-              {% if recipients %}
-                <select class="form-select" id="recipient_id" name="recipient_id" required>
-                  <option value="" selected disabled>Select recipient</option>
-                  {% for recipient in recipients %}
-                    <option value="{{ recipient.recipient_id }}">
-                      {{ recipient.name }} (ID: {{ recipient.recipient_id }})
-                    </option>
-                  {% endfor %}
-                </select>
-              {% else %}
-                <input type="number" class="form-control" id="recipient_id" name="recipient_id"
-                       min="1" placeholder="Enter Recipient ID" required>
-              {% endif %}
-            </div>
+              <label for="recipient_input" class="form-label small fw-medium">Recipient (pick existing or type a new name)</label>
+<input
+  type="text"
+  class="form-control"
+  id="recipient_input"
+  name="recipient_input"
+  list="recipients_list"
+  placeholder="Select patient or type a new name"
+  autocomplete="off"
+  required
+>
+<datalist id="recipients_list">
+  {% for recipient in recipients %}
+    <option value="{{ recipient.name }} (ID: {{ recipient.recipient_id }})"></option>
+  {% endfor %}
+</datalist>
+<div id="new_patient_fields" class="row g-2 mt-1 d-none">
+  <div class="col-sm-3">
+    <label for="recipient_age" class="form-label small fw-medium">Age</label>
+    <input type="number" class="form-control" id="recipient_age" name="recipient_age" min="1" max="120" placeholder="e.g. 30">
+  </div>
+  <div class="col-sm-4">
+    <label for="recipient_gender" class="form-label small fw-medium">Gender</label>
+    <select class="form-select" id="recipient_gender" name="recipient_gender">
+      <option value="">Select</option>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+      <option value="Other">Other</option>
+    </select>
+  </div>
+  <div class="col-sm-5">
+    <label for="recipient_phone" class="form-label small fw-medium">Phone</label>
+    <input type="text" class="form-control" id="recipient_phone" name="recipient_phone" placeholder="e.g. 9876543210">
+  </div>
+  <div class="col-12">
+    <label for="recipient_address" class="form-label small fw-medium">Hospital / Address</label>
+    <input type="text" class="form-control" id="recipient_address" name="recipient_address" placeholder="e.g. City Hospital, Bengaluru">
+  </div>
+</div>
+
 
             <div class="col-sm-6">
               <label for="blood_group_requested" class="form-label small fw-medium">Blood Group Required</label>
@@ -157,4 +182,20 @@
     </div>
   </div>
 </div>
+<script>
+  const recInput = document.getElementById("recipient_input");
+  const newFields = document.getElementById("new_patient_fields");
+
+  function toggleNewPatientFields() {
+    const val = recInput.value.trim();
+    const isExisting = /\(ID:\s*\d+\)$/.test(val);
+    if (val.length > 0 && !isExisting) {
+      newFields.classList.remove("d-none");
+    } else {
+      newFields.classList.add("d-none");
+    }
+  }
+
+  recInput.addEventListener("input", toggleNewPatientFields);
+</script>
 {% endblock %}

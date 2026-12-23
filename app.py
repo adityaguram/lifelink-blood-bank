@@ -1,4 +1,5 @@
 import os
+import re
 from functools import wraps
 from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, request, session, url_for
@@ -271,11 +272,15 @@ def inventory():
 @login_required
 def blood_requests():
     if request.method == "POST":
-        recipient_id = request.form.get("recipient_id", "").strip()
+        recipient_input = request.form.get("recipient_input", "").strip()
         blood_group_requested = request.form.get("blood_group_requested", "").strip()
         units_required = request.form.get("units_required", "").strip()
+        recipient_age = request.form.get("recipient_age", "").strip()
+        recipient_gender = request.form.get("recipient_gender", "").strip()
+        recipient_phone = request.form.get("recipient_phone", "").strip()
+        recipient_address = request.form.get("recipient_address", "").strip()
 
-        if not all([recipient_id, blood_group_requested, units_required]):
+        if not all([recipient_input, blood_group_requested, units_required]):
             flash("All fields are required to create a blood request.", "warning")
             return redirect(url_for("blood_requests"))
 
@@ -284,13 +289,38 @@ def blood_requests():
         try:
             conn = get_db_connection()
             cursor = conn.cursor()
+
+            match = re.search(r"\(ID:\s*(\d+)\)$", recipient_input)
+            if match:
+                recipient_id = int(match.group(1))
+            else:
+                if not all([recipient_age, recipient_gender, recipient_phone, recipient_address]):
+                    flash("For a new patient, please fill in Age, Gender, Phone, and Address.", "warning")
+                    return redirect(url_for("blood_requests"))
+
+                cursor.execute(
+                    """
+                    INSERT INTO Recipients (name, age, gender, phone, address)
+                    VALUES (%s, %s, %s, %s, %s)
+                    """,
+                    (
+                        recipient_input,
+                        int(recipient_age),
+                        recipient_gender,
+                        recipient_phone,
+                        recipient_address,
+                    ),
+                )
+                recipient_id = cursor.lastrowid
+
             cursor.execute(
                 """
                 INSERT INTO Blood_Requests (recipient_id, blood_group_requested, units_required, status)
                 VALUES (%s, %s, %s, 'Pending')
                 """,
-                (int(recipient_id), blood_group_requested, int(units_required)),
+                (recipient_id, blood_group_requested, int(units_required)),
             )
+
             conn.commit()
             flash("New blood request submitted (Pending).", "success")
         except Error as err:
