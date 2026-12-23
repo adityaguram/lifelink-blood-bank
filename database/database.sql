@@ -38,6 +38,17 @@ CREATE TABLE Recipients (
     CONSTRAINT chk_recipient_gender CHECK (gender IN ('Male','Female','Other'))
 );
 
+CREATE TABLE IF NOT EXISTS Users (
+    user_id       INT AUTO_INCREMENT PRIMARY KEY,
+    full_name     VARCHAR(100) NOT NULL,
+    email         VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role          VARCHAR(10)  NOT NULL,
+    phone         VARCHAR(15)  NOT NULL UNIQUE,
+    created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_user_role CHECK (role IN ('donor', 'patient'))
+);
+
 CREATE TABLE Blood_Inventory (
     inventory_id    INT AUTO_INCREMENT PRIMARY KEY,
     blood_group     VARCHAR(3) NOT NULL UNIQUE,
@@ -74,7 +85,6 @@ CREATE TABLE Blood_Requests (
 );
 
 CREATE INDEX idx_donors_blood_group ON Donors(blood_group);
-CREATE INDEX idx_donors_phone       ON Donors(phone);
 CREATE INDEX idx_requests_group     ON Blood_Requests(blood_group_requested);
 CREATE INDEX idx_requests_status    ON Blood_Requests(status);
 CREATE INDEX idx_donations_donor    ON Donations(donor_id);
@@ -100,6 +110,18 @@ AFTER INSERT ON Donations
 FOR EACH ROW
 BEGIN
     IF NEW.status = 'Completed' THEN
+        UPDATE Blood_Inventory
+        SET available_units = available_units + NEW.units_donated,
+            last_updated = CURRENT_TIMESTAMP
+        WHERE blood_group = NEW.blood_group;
+    END IF;
+END//
+
+CREATE TRIGGER trg_donation_approve_stock
+AFTER UPDATE ON Donations
+FOR EACH ROW
+BEGIN
+    IF OLD.status = 'Pending' AND NEW.status = 'Completed' THEN
         UPDATE Blood_Inventory
         SET available_units = available_units + NEW.units_donated,
             last_updated = CURRENT_TIMESTAMP

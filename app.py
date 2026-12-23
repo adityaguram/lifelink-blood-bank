@@ -55,15 +55,8 @@ def login():
             )
             admin = cursor.fetchone()
 
-            # Supports Werkzeug hashes AND temporary plaintext sample rows during dev
-            valid_password = False
-            if admin:
-                stored = admin["password_hash"]
-                if stored.startswith(("scrypt:", "pbkdf2:")):
-                    valid_password = check_password_hash(stored, password)
-                else:
-                    valid_password = (stored == password)
-
+            valid_password = bool(admin) and check_password_hash(admin["password_hash"], password)
+            
             if admin and valid_password:
                 session["admin_id"] = admin["admin_id"]
                 session["admin_name"] = admin.get("full_name") or admin["username"]
